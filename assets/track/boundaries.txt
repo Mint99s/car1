@@ -1,0 +1,5 @@
+outer_center:600.0,400.0
+outer_radius:500.0,300.0
+inner_center:600.0,400.0
+inner_radius:340.0,140.0
+track_width:160
