@@ -239,6 +239,10 @@ class GameManager:
         Returns:
             str: Formatted time string
         """
+        import math
+        if seconds == float('inf') or math.isnan(seconds):
+            return "--:--.---"
+        
         minutes = int(seconds // 60)
         seconds_remaining = seconds % 60
         return f"{minutes:02d}:{seconds_remaining:06.3f}"
