@@ -76,8 +76,22 @@ class Car:
         
         # Handle turning (only when moving)
         if abs(self.speed) > 0.1:
-            # Reduce turn speed at lower speeds
-            turn_factor = min(abs(self.speed) / (self.max_speed * 0.3), 1.0)
+            # Improved turn curve: better low-speed control
+            # Use a smoother curve that allows good turning even at moderate speeds
+            speed_ratio = abs(self.speed) / self.max_speed
+            
+            # Non-linear turn factor: good at low speed, slightly reduced at high speed
+            # This makes the car feel more responsive and controllable
+            if speed_ratio < 0.15:
+                # Very low speed: good turning for parking/maneuvering
+                turn_factor = 0.7
+            elif speed_ratio < 0.5:
+                # Low to medium speed: maximum turning
+                turn_factor = 1.0
+            else:
+                # High speed: slightly reduced turning for stability
+                turn_factor = max(0.5, 1.0 - (speed_ratio - 0.5) * 0.8)
+            
             effective_turn_speed = self.turn_speed * turn_factor
             
             # If reversing, reverse the steering

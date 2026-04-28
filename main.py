@@ -41,17 +41,24 @@ class RacingGame:
         # Create player car
         self.player_car = PlayerCar()
         
-        # Create AI cars
+        # Create AI cars with staggered start positions
+        # Player is at (600, 700)
+        # AI cars should be behind player in a staggered formation
         self.ai_cars = []
+        
+        # Staggered start positions: each row has 2 cars, spaced vertically
+        # This creates a proper grid formation
         ai_start_positions = [
-            (550, 700),  # Behind player
-            (520, 700),
-            (490, 700)
+            # Row 1 (closest to player) - left and right
+            (560, 700),   # Left of player, same y
+            (640, 700),   # Right of player, same y
+            # Row 2 - further back
+            (600, 760),   # Middle, behind
         ]
         
         for i in range(GAME_CONFIG['num_ai_cars']):
             car_id = i + 1
-            x, y = ai_start_positions[i] if i < len(ai_start_positions) else (500, 600 - i * 50)
+            x, y = ai_start_positions[i] if i < len(ai_start_positions) else (500 + i * 50, 700 + i * 60)
             ai_car = AICar(
                 car_id=car_id,
                 x=x,
@@ -76,6 +83,9 @@ class RacingGame:
                 inner_radius_y=self.collision_manager.track_inner_radius_y
             )
         
+        # Set other cars reference for collision avoidance
+        self._update_ai_car_references()
+        
         # Add some obstacles
         self._add_obstacles()
         
@@ -84,6 +94,12 @@ class RacingGame:
         
         # Create UI manager
         self.ui_manager = UIManager()
+    
+    def _update_ai_car_references(self):
+        """Update AI cars with references to all other cars for collision avoidance"""
+        all_cars = [self.player_car] + self.ai_cars
+        for ai_car in self.ai_cars:
+            ai_car.set_other_cars(all_cars)
         
     def _add_obstacles(self):
         """Add obstacles to the track"""
@@ -125,16 +141,19 @@ class RacingGame:
         # Reset player car
         self.player_car.reset()
         
-        # Reset AI cars
+        # Reset AI cars with staggered start positions
         ai_start_positions = [
-            (550, 700),
-            (520, 700),
-            (490, 700)
+            (560, 700),   # Left of player, same y
+            (640, 700),   # Right of player, same y
+            (600, 760),   # Middle, behind
         ]
         
         for i, ai_car in enumerate(self.ai_cars):
-            x, y = ai_start_positions[i] if i < len(ai_start_positions) else (500, 600 - i * 50)
+            x, y = ai_start_positions[i] if i < len(ai_start_positions) else (500 + i * 50, 700 + i * 60)
             ai_car.reset(x, y, GAME_CONFIG['start_angle'])
+        
+        # Update AI car references after reset
+        self._update_ai_car_references()
         
         # Reset game manager
         self.game_manager = GameManager()
